@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — CineMatch{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<div class="dash-hero">
+    <h1>Hello, <span>{{ user.username }}</span> 👋</h1>
+    <p>Here are your personalized movie recommendations based on your ratings.</p>
+</div>
+
+<!-- Recommendations -->
+<div class="section-header">
+    <h2><span class="emoji">🎯</span>Recommended For You</h2>
+</div>
+
+{% if recommendations %}
+<div class="movie-grid">
+    {% for movie in recommendations %}
+    <a href="{% url 'movie_detail' movie.tmdb_id %}" class="movie-card card">
+        <div class="poster-wrap">
+            {% if movie.poster_path %}
+            <img src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}" alt="{{ movie.title }}" loading="lazy">
+            {% else %}
+            <div class="no-poster">🎞️</div>
+            {% endif %}
+            <div class="poster-overlay">
+                <span>{{ movie.overview|truncatewords:20 }}</span>
+            </div>
+            <div class="rating-badge">⭐ {{ movie.vote_average|floatformat:1 }}</div>
+        </div>
+        <div class="card-body">
+            <h3>{{ movie.title }}</h3>
+            <p class="genres">
+                {% for g in movie.genres.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+            </p>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="emoji">🎯</div>
+    <h3>No recommendations yet</h3>
+    <p>Rate some movies first so we can find your taste!</p>
+    <a href="{% url 'catalog' %}" class="btn btn-primary">Browse Movies</a>
+</div>
+{% endif %}
+
+<!-- User's Ratings -->
+<div class="section-header" style="margin-top:3rem;">
+    <h2><span class="emoji">⭐</span>Your Ratings</h2>
+</div>
+
+{% if user_ratings %}
+<div class="rating-list">
+    {% for r in user_ratings %}
+    <a href="{% url 'movie_detail' r.movie.tmdb_id %}" class="rating-item">
+        <div class="ri-poster">
+            {% if r.movie.poster_path %}
+            <img src="https://image.tmdb.org/t/p/w200{{ r.movie.poster_path }}" alt="{{ r.movie.title }}">
+            {% else %}
+            <div class="no-poster" style="font-size:1rem;">🎞️</div>
+            {% endif %}
+        </div>
+        <div class="ri-info">
+            <h4>{{ r.movie.title }}</h4>
+            <span class="ri-genres">
+                {% for g in r.movie.genres.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+            </span>
+        </div>
+        <div class="ri-stars">
+            {% for i in "12345" %}{% if forloop.counter <= r.rating %}★{% else %}☆{% endif %}{% endfor %} </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="emoji">📝</div>
+    <h3>No ratings yet</h3>
+    <p>Start rating movies to build your profile!</p>
+    <a href="{% url 'catalog' %}" class="btn btn-secondary">Browse Movies</a>
+</div>
+{% endif %}
+{% endblock %}
